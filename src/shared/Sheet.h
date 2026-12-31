@@ -48,6 +48,30 @@ struct Sheet {
         if((c>=L'A' && c<=L'Z') || (c>=L'А' && c<=L'Я') || wcschr(L"mwюыфдъ",c))return 11;
         return 9;
     }
+    // A name can come from an existing GA save. Keep a single readable line
+    // and reserve room for the ellipsis, including when a UTF-16 pair is cut.
+    template<size_t N>static void shortName(wchar_t (&out)[N],const wchar_t* input,int room){
+        static_assert(N>=3,"Room for an ellipsis and terminator");
+        size_t used=0,fit=0;
+        int pixels=0;
+        if(!input){out[0]=0;return;}
+        for(size_t i=0;input[i];){
+            wchar_t c=input[i++];
+            bool pair=c>=0xd800 && c<=0xdbff && input[i]>=0xdc00 && input[i]<=0xdfff;
+            if((!pair && c>=0xd800 && c<=0xdfff) || c==L'<' || c==L'>')c=L'…';
+            if(c<32 || c==0x2028 || c==0x2029)c=L' ';
+            pixels+=pair?18:advance(c);
+            if(pixels>room || used+1+size_t(pair)>=N){
+                used=fit;
+                while(used && out[used-1]==L' ')--used;
+                out[used++]=L'…';break;
+            }
+            out[used++]=c;
+            if(pair)out[used++]=input[i++];
+            if(pixels+advance(L'…')<=room && used+1<N)fit=used;
+        }
+        out[used]=0;
+    }
     void text(const wchar_t* caption,Color ink=clearText){
         if(!caption){overflow=true;return;}
         do{

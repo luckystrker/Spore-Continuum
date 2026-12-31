@@ -1,5 +1,6 @@
 #pragma once
 #include "Village.h"
+#include "../shared/Sheet.h"
 #include <cwchar>
 #include <cstdarg>
 
@@ -118,7 +119,9 @@ struct Hud {
             button(g,10,143,28,27,Action::Previous,L"<");
             button(g,308,143,28,27,Action::Next,L">");
             auto* p=village.worker(ui.choice);
-            line(g,48,149,snow,L"%d / %d    %.21s",w.index(ui.choice)+1,w.count,personName);
+            wchar_t label[48]{};
+            sheets::Sheet::shortName(label,personName,186);
+            line(g,48,149,snow,L"%d / %d    %ls",w.index(ui.choice)+1,w.count,label);
             if(p) {
                 line(g,15,180,ui.pilot==Invalid?soft:mint,L"%s",ui.pilot==Invalid?status(*p,en):(en?L"Direct control":L"Вручную"));
                 const auto* actor=w.byId(p->id);
@@ -155,7 +158,9 @@ struct Hud {
                 auto& n=w.neighbours[ui.neighbour];
                 auto* p=village.partner(n.id);
                 button(g,10,141,28,26,Action::PrevNeighbour,L"<");
-                line(g,47,146,snow,L"%d/%d   %.28s",ui.neighbour+1,w.partnerCount,tribeName);
+                wchar_t label[48]{};
+                sheets::Sheet::shortName(label,tribeName,208);
+                line(g,47,146,snow,L"%d/%d   %ls",ui.neighbour+1,w.partnerCount,label);
                 button(g,308,141,28,26,Action::NextNeighbour,L">");
                 if(p){
                     auto buy=price(*p,n.food,false),sell=price(*p,n.food,true);
@@ -191,7 +196,7 @@ struct Hud {
         if(t.visible>0)line(g,14,333,gold,notice(t.note,en),t.amount);
         else if(m.season%3==1 && !m.has(Build::Store))g.text(14,333,gold,en?L"Build a canopy before the rains":L"Построй навес до дождей");
         else if(!m.completed)g.text(14,333,mint,en?L"First camp   /   Press ? for goals":L"Нажми «?», чтобы увидеть цели");
-        else line(g,14,333,mint,en?L"Trips   %d wood     Deals   %d":L"Доставлено   %d дерева     Сделок   %d",m.delivered,m.trades);
+        else line(g,14,333,mint,en?L"Wood  %d    Trades  %d":L"Дерево  %d    Обмены  %d",m.delivered,m.trades);
     }
 };
 }

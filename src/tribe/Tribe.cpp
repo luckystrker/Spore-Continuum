@@ -292,6 +292,7 @@ static IWindowPtr badge;
 static bool menuPainted=false;
 
 #include "Native.h"
+#include "../shared/SaveNotice.h"
 static controls::Skin menuSkin;
 static void removeBadge(){
     if(!badge)return;
@@ -446,22 +447,28 @@ class TribeStrategy:public Simulator::cStrategy {
         }
         p.origin=point(src);p.forward=point(ray);p.east=point(right);p.south=point(downRay);
         float x,y;
+        Labels occupied;
+        const auto& menu=card.root->GetArea();
+        occupied.reset(p.width,p.height,{menu.left,menu.top,menu.right,menu.bottom});
+        Labels::Box rect;
         auto& m=display.village;auto* actor=m.worker(m.ui.pilot);
         if(waypoint && actor && (actor->wood || m.ui.manualChop)){
             auto target=actor->wood?display.scene.home:m.ui.waypoint;
-            if(p.screen(target,x,y) && x>35 && x<p.width-35 && y>42){
-                waypoint->SetArea(Math::Rectangle(x-50,y-35,x+50,y-10));
+            if(p.screen(target,x,y) && occupied.place(x,y,100,rect)){
+                waypoint->SetArea(Math::Rectangle(rect.left,rect.top,rect.right,rect.bottom));
                 controls::name(waypoint.get(),actor->wood?(m.ui.english?L"Stockpile":L"Склад"):(m.ui.english?L"Grove":L"Роща"));
                 waypoint->SetShadeColor(Math::Color(gold));
                 waypoint->SetVisible(true);waypoint->Invalidate();
             }
         }
         auto pos=c->mPosition;
-        if(!valid(point(pos)) || !p.screen(point(pos+pos.Normalized()*2.2f),x,y)){
+        if(!valid(point(pos)) || !p.screen(point(pos+pos.Normalized()*2.2f),x,y) || !occupied.place(x,y,180,rect)){
             pointer->SetVisible(false);return;
         }
-        pointer->SetArea(Math::Rectangle(x-90,y-30,x+90,y-7));
-        controls::name(pointer.get(),display.resident);
+        pointer->SetArea(Math::Rectangle(rect.left,rect.top,rect.right,rect.bottom));
+        wchar_t label[56]{};
+        sheets::Sheet::shortName(label,display.resident,172);
+        controls::name(pointer.get(),label);
         pointer->SetShadeColor(Math::Color(actor?mint:gold));
         pointer->SetVisible(true);pointer->Invalidate();
     }
@@ -494,7 +501,7 @@ public:
     void Initialize()override{
         ModAPI::Log("Continuum: village initialized");
     }
-    void Dispose()override{installed=false;removeBadge();detach();}
+    void Dispose()override{installed=false;controls::notice.close();removeBadge();detach();}
     void OnModeExited(uint32_t from,uint32_t to)override{
         cStrategy::OnModeExited(from,to);
         if(from==kGameTribe || display.enabled)detach();
@@ -506,11 +513,10 @@ public:
         if(to==kGameTribe){display.painted=false;reportedPanel=false;uiFailed=false;}
     }
     bool Write(Simulator::ISerializerStream* stream)override{
-        if(!stream || locked)return false;
-        auto* target=static_cast<Simulator::ISerializerWriteStream*>(stream);
-        auto* record=target->GetRecord();if(!record)return false;
-        auto* file=record->GetStream();if(!file)return false;
-        bool ok=storeCampaign(file,display.village.s);
+        if(locked)return false;
+        auto* record=stream?static_cast<Simulator::ISerializerWriteStream*>(stream)->GetRecord():nullptr;
+        bool ok=record && record->GetStream() && storeCampaign(record->GetStream(),display.village.s);
+        if(!ok)controls::notice.report(true);
         profile::mark(ok?"saved":"save-error");
         ModAPI::Log("Continuum: village write %d",int(ok));
         return ok;
@@ -518,20 +524,12 @@ public:
     bool Read(Simulator::ISerializerStream* stream)override{
         hide();
         locked=true;saveRead=false;
-        if(!stream)return false;
-        auto* source=static_cast<Simulator::ISerializerReadStream*>(stream);
-        auto* record=source->GetRecord();if(!record)return false;
-        auto* file=record->GetStream();if(!file)return false;
+        auto* record=stream?static_cast<Simulator::ISerializerReadStream*>(stream)->GetRecord():nullptr;
         State temp{};
-        if(!loadCampaign(file,temp)){
+        if(!record || !record->GetStream() || !loadCampaign(record->GetStream(),temp)){
             ModAPI::Log("Continuum: rejected saved state");
             profile::mark("load-error");
-            if(App::IMessageManager::Get())App::ScheduleTask([](){
-                MessageBoxW(nullptr,display.village.ui.english?
-                    L"Cannot load the village. Quit without saving and restore a backup from Saved games.":
-                    L"Сохранение деревни повреждено или другой версии. Выйди без сохранения и открой «Сохранения» в лаунчере.",
-                    L"Spore Continuum",MB_OK|MB_ICONWARNING);
-            },0.2f);
+            controls::notice.report(false);
             return false;
         }
         profile::mark("loaded");
@@ -648,6 +646,12 @@ void install(){
         practice::report();
         App::AddUpdateFunction([](){
             checkMenu();
+            auto& dialog=controls::notice;
+            if(installed && (dialog.pending || dialog.showing)){
+                auto* windows=UTFWin::IWindowManager::Get();
+                if(!dialog.step(windows?windows->GetMainWindow():nullptr,crgame::english()))
+                    profile::mark("save-notice-unavailable");
+            }
             if(profile::session.practice){
                 auto* modes=App::IGameModeManager::Get();
                 bool galaxy=modes && modes->GetActiveModeID()==kGGEMode;

@@ -157,7 +157,16 @@ function measure(){
             checkText(bottom,sizeCard,spec[15]-4,cardNames[Number(stage)]);
         }
     }
-    console.log('Trebuchet EA, 9px / 10px:',blocks,'panels,',labels,'labels and commands,',cards,'cards,',count,'strings,',chars.size,'characters');
+    const mainCount=count;
+    const village=lines('village-ui.tsv');
+    assert.ok(village.length>2000);
+    for(const line of village){
+        const fields=line.split('\t');
+        assert.equal(fields.length,6);
+        checkText(fields[5],sizeButton,Number(fields[4])-(Number(fields[3])?14:4),'Village '+fields.slice(0,3).join('/'));
+    }
+    console.log('Village:',village.length,'additional entries including wide player names and notification variants');
+    console.log('Trebuchet EA, 9px / 10px:',blocks,'panels,',labels,'labels and commands,',cards,'cards,',mainCount,'strings,',chars.size,'characters');
     console.log('Outside primary font:',Array.from(unknown).join('') || 'none','| overflow:',overflow.length,'| extra 33% stress:',compressed);
     if(overflow.length)console.log(overflow.slice(0,4));
     assert.equal(unknown.size,0);
@@ -252,7 +261,10 @@ function check(id,objects) {
         assert.equal(item(0xfffffff1).font,0xaf14b67e);
         const frame=item(0x065cf488);
         assert.equal(frame.kind,0x4ec1b8d8);
+        assert.deepEqual(frame.rect,[0,0,547,160]);
         assert.equal(frame.children.length,24);
+        assert.equal(frame.children.filter(i=>objects[i].kind===0x6f15f51b && objects[i].font===0xaf14b67f).length,1);
+        assert.ok(frame.children.some(i=>objects[i]===item(0xfffffff1)));
         assert.equal(frame.children.filter(i=>objects[i].kind===0x4ec1b8d8 && objects[i].drawable!=null).length,19);
         assert.equal(objects[item(0xfffffff1).drawable].kind,0xb03c196f);
         return;

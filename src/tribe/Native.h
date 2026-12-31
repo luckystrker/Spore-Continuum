@@ -223,7 +223,7 @@ struct Card:public Canvas {
         if(used>=int(_countof(lines))){failed=true;return;}
         auto& slot=lines[used++];
         if(!slot && !skin.add(slot,root.get(),false,Base+100+used)){failed=true;return;}
-        slot->SetArea(area(pad+x,pad+y-4,Hud::width-x-5,24));
+        slot->SetArea(area(pad+x,pad+y-2,Hud::width-x-5,20));
         slot->SetShadeColor(Math::Color(c));
         name(slot.get(),t);
         slot->SetVisible(true);
@@ -239,6 +239,24 @@ struct Card:public Canvas {
             native->SetButtonStateFlag(UTFWin::kBtnStateSelected,chosen);
         name(slot.get(),label);
         slot->SetVisible(true);
+    }
+    // A label's area ends at the next column or button on the same row.
+    // Leaving every label as wide as the panel made names cover the arrows.
+    void columns(){
+        for(int i=0;i<used;++i){
+            if(!lines[i])continue;
+            auto edge=lines[i]->GetArea();
+            auto limit=[&](Window* next){
+                if(!next || !next->IsVisible())return;
+                const auto& b=next->GetArea();
+                if(b.left>edge.left && b.left<edge.right && b.top<edge.bottom && b.bottom>edge.top)
+                    edge.right=b.left-4.f;
+            };
+            for(int j=0;j<used;++j)if(i!=j)limit(lines[j].get());
+            for(int j=1;j<int(_countof(actions));++j)if(shown[j])limit(actions[j].get());
+            if(edge.GetWidth()<12){failed=true;return;}
+            lines[i]->SetArea(edge);
+        }
     }
     void render(int x,int y){
         if(display.village.ui.folded){
@@ -260,6 +278,7 @@ struct Card:public Canvas {
         used=0;
         for(auto& flag:shown)flag=false;
         display.hud.paint(*this,display.village,display.scene,display.resident,display.other);
+        columns();
         for(int i=used;i<int(_countof(lines));++i)if(lines[i])lines[i]->SetVisible(false);
         for(int i=1;i<int(_countof(actions));++i)if(actions[i] && !shown[i])actions[i]->SetVisible(false);
         root->SetVisible(!failed);

@@ -92,6 +92,13 @@ try{
     if($Target -in 'Game','All' -or $refresh){
         Invoke-OfflineCommand 'Game' "$x86\cl.exe" ($common+$gameFlags+('/sourceDependencies',"$out\GameSources.json",'/LD',"$root\src\tribe\Tribe.cpp","/Fo$out\Tribe.obj","/Fe$out\Continuum.Tribe.dll",'/link','/Brepro','detours.lib','SporeModAPIBase.lib','SporeModAPI.lib','user32.lib'))
         Invoke-OfflineCommand 'Dependencies' "$x86\dumpbin.exe" @('/nologo','/dependents',"$out\Continuum.Tribe.dll")
+        # A game alert belongs to UTFWin. Check the actual DLL too, including
+        # any future code introduced through an indirect library dependency.
+        $imports=& "$x86\dumpbin.exe" /nologo /imports:USER32.dll "$out\Continuum.Tribe.dll"
+        if($LASTEXITCODE -or !($imports -match 'GetForegroundWindow')){throw 'Unable to inspect Windows UI imports'}
+        $foreign=@($imports|Where-Object {$_ -match '\b(MessageBox\w*|CreateWindow\w*|DialogBox\w*|CreateDialog\w*|RegisterClass\w*|DrawText\w*|SendInput|SetForegroundWindow|SetActiveWindow|SetFocus)\s*$'})
+        if($foreign.Count){throw "Unexpected game UI or input function: $foreign"}
+        Write-Output 'OK Game window and input imports'
     }
     if($Target -in 'Panels','SpaceLogic','All'){
         $runnerFlags=$common+($gameFlags|Where-Object {$_ -ne '/O2'})+('/O1','/DCONTINUUM_OFFLINE','/Gy','/Gw')

@@ -298,16 +298,18 @@ public:
     }
     bool WriteToXML(Simulator::XmlSerializer*)override{return true;}
     bool Write(Simulator::ISerializerStream* stream)override{
-        if(!stream || locked)return false;
-        auto* record=static_cast<Simulator::ISerializerWriteStream*>(stream)->GetRecord();
-        if(save.galaxy.spaceReady && current==Stage::Space && galaxy::stable() && !galaxy::syncOut(save.galaxy))return false;
-        bool ok=record && galaxy::crossing.save(save.galaxy,save.book,[&](){return history::write(record->GetStream(),save);});
+        if(locked)return false;
+        auto* record=stream?static_cast<Simulator::ISerializerWriteStream*>(stream)->GetRecord():nullptr;
+        bool synced=!save.galaxy.spaceReady || current!=Stage::Space || !galaxy::stable() || galaxy::syncOut(save.galaxy);
+        bool ok=synced && record && record->GetStream() && galaxy::crossing.save(save.galaxy,save.book,[&](){return history::write(record->GetStream(),save);});
+        if(!ok)live::controls::notice.report(true);
         profile::mark(ok?"campaign-saved":"campaign-save-error");return ok;
     }
     bool Read(Simulator::ISerializerStream* stream)override{
         detach();editor.cancel();locked=true;
         auto* record=stream?static_cast<Simulator::ISerializerReadStream*>(stream)->GetRecord():nullptr;
-        bool ok=record && history::read(record->GetStream(),save);
+        bool ok=record && record->GetStream() && history::read(record->GetStream(),save);
+        if(!ok)live::controls::notice.report(false);
         cities.read(ok);
         if(ok){locked=false;lastMessage=crgame::earth.s.age;}
         profile::mark(ok?"campaign-loaded":"campaign-load-error");return ok;

@@ -6,7 +6,9 @@
 #include "../src/tribe/Hud.h"
 namespace Math {
 struct Rectangle {
-    float x=0,y=0,right=0,bottom=0;
+    union { float x=0,left; };
+    union { float y=0,top; };
+    float right=0,bottom=0;
     Rectangle()=default;
     Rectangle(float a,float b,float c,float d):x(a),y(b),right(c),bottom(d){}
     float GetHeight()const{return bottom-y;}
@@ -166,7 +168,7 @@ struct UILayout:IWindow {
                 sample->cursor=56;sample->outline=57;sample->borders=Math::Rectangle(2,1,2,1);
                 for(int i=0;i<8;i++)sample->colors[i]=321+i;
             }
-            dialog->AddWindow(make<IText>());CreatePanel(dialog);
+            auto* text=make<IText>();text->font=0xaf14b67f;dialog->AddWindow(text);CreatePanel(dialog);
             return true;
         }
         for(const auto& item:mission::cards)if(item.layout==key){
@@ -209,5 +211,6 @@ struct FakeDisplay{
 };
 inline FakeDisplay display;
 #include "../src/tribe/Native.h"
+#include "../src/shared/SaveNotice.h"
 }
 #include "../src/shared/Native.h"

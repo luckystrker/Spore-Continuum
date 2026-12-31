@@ -209,18 +209,19 @@ public:
     }
     bool WriteToXML(Simulator::XmlSerializer*)override{return true;}
     bool Write(Simulator::ISerializerStream* stream)override{
-        if(!stream || blocked)return false;
-        auto* record=static_cast<Simulator::ISerializerWriteStream*>(stream)->GetRecord();
-        if(!record)return false;
+        if(blocked)return false;
+        auto* record=stream?static_cast<Simulator::ISerializerWriteStream*>(stream)->GetRecord():nullptr;
         if(inWorld && creatureOn())prepareLegacy(earth.s);
-        bool success=storeCampaign(record->GetStream(),earth.s);
+        bool success=record && record->GetStream() && storeCampaign(record->GetStream(),earth.s);
+        if(!success)live::controls::notice.report(true);
         profile::mark(success?"creature-saved":"creature-save-error");
         return success;
     }
     bool Read(Simulator::ISerializerStream* stream)override{
         suspend(false);blocked=true;
         auto* record=stream?static_cast<Simulator::ISerializerReadStream*>(stream)->GetRecord():nullptr;
-        if(!record || !loadCampaign(record->GetStream(),earth.s)){
+        if(!record || !record->GetStream() || !loadCampaign(record->GetStream(),earth.s)){
+            live::controls::notice.report(false);
             profile::mark("creature-load-error");return false;
         }
         earth.ui=Session{};earth.ui.english=english();blocked=false;
