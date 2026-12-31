@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>Continuum</title>
+  <path d="M47 22C42 5 17 7 11 25C3 48 32 68 51 48C59 40 56 33 51 34C47 34 47 40 42 43C27 53 13 40 18 27C21 19 34 17 38 25C43 35 29 39 27 31" fill="none" stroke="#1469a5" stroke-width="8" stroke-linecap="round"/>
+  <path fill="#19b3b0" d="M45 6C51 6 55 10 54 16L50 28C49 32 44 31 42 27L37 19C34 13 38 7 45 6Z"/>
+  <circle cx="46" cy="15" r="4" fill="white"/>
+  <circle cx="47" cy="14" r="2" fill="#083c68"/>
+</svg>

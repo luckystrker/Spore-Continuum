@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "profile": "continuum",
+  "game": {
+    "appId": 24720,
+    "version": "3.1.0.29",
+    "bytes": 25066744,
+    "sha256": "3010A413F9A4A05EE9C4DE24756C1C94C7FB218F70CAD29BCF5BC0B4ABFA2466",
+    "type": "Steam_October2024"
+  },
+  "loader": {
+    "name": "ModAPI Launcher Kit",
+    "version": "1.5.14",
+    "release": "https://github.com/Spore-Community/ModAPI-Launcher-Kit/releases/tag/v1.5.14",
+    "sourceArchiveSHA256": "F3165F84B5771DF770CF90EF81AAB31C548137E784DC8BE26B09BDDE2709B6FB",
+    "localBuild": "tools/BuildKit.ps1",
+    "core": "SporeModAPI.march2017.dll",
+    "coreVersion": "2.5.588",
+    "sdk": "cd08919a6260ce7e1b1c1ac391cedccdd173e1df",
+    "source": "https://github.com/Spore-Community/Spore-ModAPI/tree/cd08919a6260ce7e1b1c1ac391cedccdd173e1df",
+    "coreRelease": "https://github.com/Spore-Community/Spore-ModAPI/releases/tag/v2.5.588",
+    "coreArchiveSHA256": "2C4F56C78B0DBDDB902CB5C3DC7B373BB027922E9C48C204CC02700CFF211236",
+    "legacyArchiveSHA256": "654C24A726AED27B83CBA242D74D0FF345EFADEAF52DCFEB34C7D248C7FDE97F"
+  },
+  "modules": [
+    {
+      "id": "Continuum.Tribe",
+      "version": "0.2.0",
+      "path": "play/Kit/mLibs/Continuum.Tribe.dll",
+      "requires": {},
+      "owns": [
+        "Resource.Paths.RegisterDirectory",
+        "Simulator.Strategy.C0727601",
+        "UTFWin.C0720201",
+        "UTFWin.C0720202",
+        "UTFWin.C0720203",
+        "UTFWin.C0720204",
+        "Simulator.Strategy.C0727602",
+        "Simulator.Strategy.C0727610",
+        "UTFWin.C0720205",
+        "UTFWin.C0720206"
+      ],
+      "saveSchema": 2,
+      "sections": {
+        "C0727601": {
+          "version": 1,
+          "bytes": 1492
+        },
+        "C0727602": {
+          "version": 1
+        },
+        "C0727610": {
+          "version": 2
+        }
+      }
+    }
+  ],
+  "rules": [
+    {
+      "together": [
+        "DiplomacyAndWarfare",
+        "SAIC"
+      ],
+      "needs": "SAICPatch"
+    }
+  ],
+  "components": [
+    {
+      "id": "cell",
+      "bit": 1,
+      "requires": [],
+      "default": true
+    },
+    {
+      "id": "creature",
+      "bit": 2,
+      "requires": [],
+      "default": true
+    },
+    {
+      "id": "tribe",
+      "bit": 4,
+      "requires": [],
+      "default": true
+    },
+    {
+      "id": "civ",
+      "bit": 8,
+      "requires": [],
+      "default": true
+    },
+    {
+      "id": "space",
+      "bit": 16,
+      "requires": [],
+      "default": true
+    },
+    {
+      "id": "legacy",
+      "bit": 32,
+      "requires": [],
+      "requireConsecutiveStages": 2,
+      "default": true
+    },
+    {
+      "id": "story",
+      "bit": 64,
+      "requires": [
+        "space"
+      ],
+      "default": true
+    },
+    {
+      "id": "unlock",
+      "bit": 128,
+      "requires": [],
+      "default": false
+    },
+    {
+      "id": "pilot",
+      "bit": 256,
+      "requires": [
+        "civ"
+      ],
+      "default": false
+    }
+  ],
+  "comparison": {
+    "id": "SporeCrashFix",
+    "version": "1.0.0",
+    "path": "optional/SporeCrashFix.sporemod",
+    "sha256": "2ADAD294FE5A547C2D8A9390FA37EA0C1A9B4F6A0632C7B31004617908392A53",
+    "owns": [
+      "IsAllied"
+    ],
+    "requires": "practice",
+    "source": "https://github.com/Rosalie241/SporeCrashFix/releases/tag/v1.0.0",
+    "default": false
+  }
+}

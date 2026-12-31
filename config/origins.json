@@ -1,0 +1,32 @@
+[
+  {
+    "id": "Continuum",
+    "source": "src, tools, config, assets/provenance.json",
+    "notice": "Project sources. Confirm distribution terms and source bundle for the chosen build."
+  },
+  {
+    "id": "Kit",
+    "source": "https://github.com/Spore-Community/ModAPI-Launcher-Kit/releases/tag/v1.5.14",
+    "notice": "Include the corresponding sources, modifications and original license."
+  },
+  {
+    "id": "ModAPI",
+    "source": "https://github.com/Spore-Community/Spore-ModAPI/releases/tag/v2.5.588",
+    "notice": "Provide corresponding library sources and license notices, including legacy runtime."
+  },
+  {
+    "id": "Interop",
+    "source": "https://www.nuget.org/packages/Microsoft.VisualStudio.Interop/17.14.40260",
+    "notice": "Check redistribution of each Microsoft interop binary and EnvDTE80."
+  },
+  {
+    "id": "Json",
+    "source": "https://www.nuget.org/packages/Newtonsoft.Json/13.0.3",
+    "notice": "Include license notice for the pinned version."
+  },
+  {
+    "id": "Retail",
+    "source": "Steam 24720 3.1.0.29",
+    "notice": "Only copied from the user's installed game. Never included in the release."
+  }
+]

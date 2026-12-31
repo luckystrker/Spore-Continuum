@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "profile": "continuum",
+  "game": {
+    "appId": 24720,
+    "version": "3.1.0.29",
+    "bytes": 25066744,
+    "sha256": "3010A413F9A4A05EE9C4DE24756C1C94C7FB218F70CAD29BCF5BC0B4ABFA2466"
+  },
+  "loader": {
+    "name": "ModAPI Launcher Kit",
+    "version": "1.5.14",
+    "release": "https://github.com/Spore-Community/ModAPI-Launcher-Kit/releases/tag/v1.5.14",
+    "setupSha256": "475248ed133eba0e47fe4277b69757f76a5909dc3f2476d54c6bee80031969e4",
+    "core": "SporeModAPI.march2017.dll"
+  },
+  "modules": [
+    {
+      "id": "Continuum.ProfileProbe",
+      "version": "0.1.0",
+      "requires": {},
+      "owns": [
+        "Resource.Paths.RegisterDirectory"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "together": [
+        "DiplomacyAndWarfare",
+        "SAIC"
+      ],
+      "needs": "SAICPatch"
+    }
+  ]
+}
